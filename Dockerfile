@@ -26,6 +26,9 @@ RUN git clone --depth 1 https://github.com/NousResearch/hermes-agent.git /app/he
     && (pip install --no-cache-dir -e "/app/hermes-agent[all]" \
         || pip install --no-cache-dir -e /app/hermes-agent)
 
+# ---- 1b. Runtime deps not covered by the extras ----
+RUN pip install --no-cache-dir python-dotenv
+
 # ---- 2. Hermes WebUI (nesquena, official) ----
 #    If you use your own fork instead, replace the URL below.
 RUN git clone --depth 1 https://github.com/nesquena/hermes-webui.git /app/hermes-webui \
