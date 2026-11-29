@@ -28,7 +28,9 @@ RUN python -m venv /app/venv
 ENV PATH="/app/venv/bin:$PATH"
 
 RUN pip install --no-cache-dir --upgrade \
-    pip setuptools wheel
+    pip \
+    setuptools \
+    wheel
 
 # ==================================================
 # 4. Install Hermes Agent
@@ -46,13 +48,14 @@ RUN git clone --depth 1 \
     )
 
 # ==================================================
-# 5. Additional dependencies
+# 5. Additional runtime dependencies
 # ==================================================
 RUN pip install --no-cache-dir \
     python-dotenv \
     ruamel.yaml \
     psutil \
-    httpx
+    httpx \
+    openai
 
 # ==================================================
 # 6. Install Hermes WebUI
@@ -69,11 +72,12 @@ RUN git clone --depth 1 \
 # 7. Verify dependencies
 # ==================================================
 RUN python -c "\
+import openai; \
 import psutil; \
 import httpx; \
-from ruamel.yaml import YAML; \
 import dotenv; \
-print('All additional dependencies OK')"
+from ruamel.yaml import YAML; \
+print('All runtime dependencies verified successfully')"
 
 # ==================================================
 # 8. Verify Hermes Agent
@@ -91,8 +95,8 @@ ENV HOME="/tmp/hermes-home" \
     HERMES_WEBUI_STATE_DIR="/tmp/hermes-webui" \
     HERMES_WEBUI_DEFAULT_WORKSPACE="/tmp/workspace" \
     HERMES_WEBUI_HOST="0.0.0.0" \
-    PYTHONUNBUFFERED="1" \
-    HERMES_WEBUI_PORT="8787"
+    HERMES_WEBUI_PORT="8787" \
+    PYTHONUNBUFFERED="1"
 
 # ==================================================
 # 10. WebUI working directory
@@ -102,6 +106,6 @@ WORKDIR /app/hermes-webui
 EXPOSE 8787
 
 # ==================================================
-# 11. Start WebUI
+# 11. Start Hermes WebUI
 # ==================================================
 CMD ["sh", "-c", "mkdir -p /tmp/hermes-home/.hermes /tmp/hermes-webui /tmp/workspace && exec /app/venv/bin/python server.py --host 0.0.0.0 --port ${PORT:-8787}"]
